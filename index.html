@@ -1,0 +1,1897 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+    <title>Mix Track - Music Player</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <meta name="theme-color" content="#222222">
+ 
+    <!-- Standard Favicon for browsers -->
+    <link rel="icon" type="image/x-icon" href="https://i.ibb.co/JwWLTZ8N/20260512-224845.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="https://i.ibb.co/JwWLTZ8N/20260512-224845.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="https://i.ibb.co/JwWLTZ8N/20260512-224845.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="https://i.ibb.co/JwWLTZ8N/20260512-224845.png">
+    <link rel="manifest" href="/site.webmanifest">
+
+    <style> 
+        *{margin:0;padding:0;box-sizing:border-box;font-family:'Plus Jakarta Sans',sans-serif;}
+        body{border-top:0.01px solid #222222;background:#111111;color:#f8fafc;height:100%;margin:0;background-attachment:fixed;display:flex;flex-direction:column;align-items:center;padding:20px 15px;}
+        html{-webkit-tap-highlight-color:transparent;}
+        
+        .action-btn{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);color:white;padding:8px 16px;border-radius:50px;font-size:0.8rem;font-weight:600;cursor:pointer;transition:all 0.3s ease;}
+        .action-btn1{opacity:0.8;background:#2a2a2a;color:white;border:none;padding:10px 14px 13px 14px; margin-top:6px;border-radius:50px;font-size:0.75rem;font-weight:600;cursor:pointer;transition:all 0.3s ease;}
+        
+        .container{width:100%;max-width:auto;background: #333333;
+background: linear-gradient(90deg, rgba(51, 51, 51, 0.44) 0%, rgba(0, 0, 0, 0.23) 50%, rgba(51, 51, 51, 0.44) 100%);box-shadow: 0 15px 15px rgba(0,0,0,0.0), inset 0 2px 5px rgba(255,255,255,0.2);border-radius:12px;padding:22px 20px 10px 20px;}
+        .player-display{text-align:center;margin-bottom:15px;background-color: #444; border-radius:12px; padding:10px;}
+
+        .player-sc{
+            background-color: #c7d0b4;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.2); 
+            border-radius:6px; 
+            padding:8px 15px 15px 15px;
+            color: #283018; 
+            height: 170px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: stretch;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .album-art{width:100px;height:48px;margin:0 auto;background: transparent;border-radius:20px;display:flex;justify-content:center;align-items:center;}
+        .album-art i{font-size:2.3rem;color:#283018;}
+        
+        .track-info-container {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            width: 100%;
+            overflow: hidden;
+        }
+        .track-title{font-size:1.3rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%;line-height: 1.2;}
+        .track-artist{font-size:0.7rem;color:#283018;opacity:0.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%;line-height: 1.1;}
+
+        .progress-section{width:100%;margin-bottom:15px;background:rgba(255,255,255,0.03);padding:10px 14px;border-radius:12px;border:1px solid rgba(255,255,255,0.05);}
+        .progress-bar-container{display:flex;align-items:center;gap:10px;margin-bottom:5px;}
+        .progress-bar-container input[type="range"]{flex:1;accent-color:#ec4899;height:3px;cursor:pointer;}
+        .time-labels{display:flex;justify-content:space-between;font-size:0.65rem;color:#94a3b8;}
+        
+        .controls{display:flex;justify-content:center;align-items:center;gap:10px;margin-bottom:15px;}
+        .control-btn{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.1);color:#f8fafc;width:56px;height:56px;border-radius:50%;display:flex;justify-content:center;align-items:center;font-size:0.8rem;cursor:pointer;transition:all 0.2s ease;}
+        .play-pause-btn{width:64px;height:64px;border:none;border-radius:50%;display:flex;justify-content:center;align-items:center;font-size:0.95rem;color:white;cursor:pointer;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.1);}
+
+        .record-loop-btn{background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.4);color:#f8fafc;width:56px;height:56px;border-radius:50%;display:flex;justify-content:center;align-items:center;font-size:0.8rem;cursor:pointer;transition:all 0.2s ease;}
+        .record-loop-btn.recording{background:#ef4444;color:white;animation:pulse-red 1.5s infinite;box-shadow:0 0 12px rgba(239,68,68,0.8);}
+        .record-loop-btn.loop-active{background:#22c55e !important;border-color:#22c55e !important;color:white;animation:pulse-green 1.5s infinite;box-shadow:0 0 15px rgba(34,197,94,0.9);}
+        
+        @keyframes pulse-red{0%{transform:scale(1);}50%{transform:scale(1.1);}100%{transform:scale(1);}}
+        @keyframes pulse-green{0%{transform:scale(1);}50%{transform:scale(1.12);}100%{transform:scale(1);}}
+        
+        .plugin-nav-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:12px;}
+        .plugin-nav-btn{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);color:#f8fafc;padding:15px 22px;border-radius:12px;font-size:0.75rem;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:8px;transition:all 0.2s ease;}
+        .plugin-nav-btn i{color: rgba(255,255,255,0.5);font-size:0.9rem;}
+        
+        .eq-vertical-container{display:flex;flex-direction:column;gap:6px;max-height:100%;overflow-y:auto;}
+        .eq-vertical-container::-webkit-scrollbar{width:3px;}
+        .eq-vertical-container::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.2);border-radius:10px;}
+        .eq-row{display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.04);padding:11px 10px;border-radius:8px;font-size:0.75rem;}
+        .eq-row label{color:#94a3b8;font-weight:200;min-width:65px;}
+        .eq-row input[type="range"]{flex:1;accent-color:#ec4899;height:3px;cursor:pointer;margin:0 10px;}
+        .eq-row span{font-size:0.7rem;color:#94a3b8;min-width:35px;text-align:right;font-weight:300;}
+        
+        .tone-control{margin:8px 0px;background:rgba(255,255,255,0.03);padding:10px 14px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);text-align:center;}
+        .tone-control label{font-size:0.7rem;color:#94a3b8;display:block;margin-bottom:6px;}
+        .tone-control input{width:100%;accent-color:#ec4899;height:3px;}
+        
+        .dynamics-grid{display:flex;flex-direction:column;gap:10px;}
+        .dynamic-control{background:rgba(255,255,255,0.03);padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);}
+        .dynamic-control label{font-size:0.7rem;color:#94a3b8;display:flex;justify-content:space-between;margin-bottom:6px;}
+        .dynamic-control input{width:100%;accent-color:#ec4899;height:3px;}
+        
+        .spatial-grid{display:flex;flex-direction:column;gap:10px;}
+        .spatial-row{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,0.03);padding:15px 18px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);}
+        .spatial-row label{font-size:0.75rem;color:#94a3b8;}
+        .mode-buttons{display:flex;gap:6px;}
+        .mode-btn{background:transparent;border:1px solid rgba(255,255,255,0.1);color:#ffffff;padding:8px 18px;border-radius:6px;font-size:0.7rem;font-weight:600;cursor:pointer;transition:all 0.2s ease;}
+        .mode-btn.active{background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.1);color:#94a3b8;}
+        
+        .pan-control-box{display:flex;flex-direction:column;gap:8px;background:rgba(255,255,255,0.03);padding:15px 18px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);}
+        .pan-labels{display:flex;justify-content:space-between;font-size:0.7rem;color:#94a3b8;}
+        .pan-control-box input{width:100%;accent-color:#ec4899;height:3px;}
+        
+        .cuts-container{display:flex;flex-direction:column;gap:10px;max-height:450px;overflow-y:auto;}
+        .cut-item{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.06);padding:14px 18px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;font-size:0.95rem;cursor:pointer;transition:all 0.2s;opacity:0.6;}
+        .cut-item span{font-weight:600;}
+        .delete-cut{color:#f43f5e;background:none;border:none;cursor:pointer;font-size:0.8rem; }
+        
+        .master-volume{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,0.03);padding:16px 18px;border-radius:12px;font-size:0.75rem;border:1px solid rgba(255,255,255,0.05);margin-bottom:20px;}
+        .master-volume input{flex:1;accent-color:#ec4899;height:3px;}
+        
+        .modal{display:none;position:fixed;inset:0;background:#111111;z-index:1000;justify-content:start;align-items:flex-start;padding:20px 15px;}
+        .modal-content{background: #333333;
+background: linear-gradient(90deg, rgba(51, 51, 51, 0.44) 0%, rgba(0, 0, 0, 0.23) 50%, rgba(51, 51, 51, 0.44) 100%);box-shadow: 0 15px 15px rgba(0,0,0,0.0), inset 0 2px 5px rgba(255,255,255,0.2);width:100%;max-width:700px;border-radius:12px;padding:15px 20px 20px;border:1px solid rgba(255,255,255,0.1);height:80vh;display:flex;flex-direction:column;}
+#pops{background:rgba(0,0,0,0.2); padding :15px; border-radius:13px;}
+        .modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;}
+        .modal-header h3{font-size:1.14rem;color:#f8fafc;}
+        .close-modal-btn{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);color:#ffffff;height:35px;width:35px;border-radius:50%;font-size:1.5rem;margin:0;padding-bottom:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+        
+        .playlist-container{overflow-y:auto;display:flex;flex-direction:column;gap:6px;max-height:750px;scrollbar-width:none; background:rgba(0,0,0,0.2);
+border-radius:12px; border:15px solid rgba(0,0,0,0.2);}
+
+
+        .playlist-container::-webkit-scrollbar{display:none;}
+        .playlist-item{padding:10px 12px;background:rgba(255,255,255,0.03);border-radius:8px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-size:0.8rem;}
+        .playlist-item.active{background:rgba(147,51,234,0.25);border:1px solid rgba(147,51,234,0.5);color:#c084fc;font-weight:600;}
+        .empty-text{text-align:center;color:#64748b;font-size:0.75rem;padding:10px;}
+    </style>
+
+    <style> 
+        #mynew-modal56{display:none;position:fixed;top:0;left:0;width:100%;height:100vh;inset:0;background:#111111;z-index:9999;justify-content:center;align-items:flex-start;padding:20px 5px;}
+        #mynew-modal56.active56{display:flex;}
+        .mynew-modal-content56{background: #333333;
+background: linear-gradient(90deg, rgba(51, 51, 51, 0.44) 0%, rgba(0, 0, 0, 0.23) 50%, rgba(51, 51, 51, 0.44) 100%);box-shadow: 0 15px 15px rgba(0,0,0,0.0), inset 0 2px 5px rgba(255,255,255,0.2);border-radius:12px;padding:22px 20px 20px 20px;
+margin:0 auto;height:auto;
+display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow-y:auto;width:95%;max-width:500px;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;}
+
+        #mypad56{width:100%;}
+        #mypad56 .header-bar56{display:flex;justify-content:space-between;align-items:center;width:100%;margin-bottom:15px; gap:8px;}
+        .header-actions56{display:flex;gap:0;align-items:center;padding:0px 4px;}
+        .btn56{background: transparent!important;border:none;color:#2B3324;
+padding:8px 3px 15px 0px;border-radius:6px;cursor:pointer;font-weight:600;font-size:0.85rem;transition:0.2s;}
+        .btn56:hover{background:#6366f1;border-color:#6366f1;}
+        .btn-danger56:hover{background:#ef4444;}
+        .inclo{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);color:#ffffff;height:35px;width:35px;border-radius:50%;font-size:1.5rem;margin:0;padding-bottom:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+        
+        .grid56{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;}
+        
+        .pad56{aspect-ratio:4/4;background:transparent;box-shadow: 0 15px 15px rgba(0,0,0,0.0), inset 0 3px 6px rgba(255,255,255,0.2);border:1px solid #27272a;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:transform 0.08s,border-color 0.2s;padding:10px;text-align:center;position:relative;overflow:hidden;touch-action:manipulation;}
+        .pad56:active{transform:scale(0.95);}
+        .pad56.active56{box-shadow: 0 15px 15px rgba(0,0,0,0.0), inset 0 3px 6px rgba(131, 34, 195, 0.82);background: transparent;}
+        
+        .modal-overlay56{position:fixed;top:0px;left:0;width:100%;height:calc(100vh - 15px);inset:0;background:#111111;display:none;z-index:100;justify-content:center;align-items:flex-start;padding:20px 5px;}
+
+        .modal56{background: #333333;
+background: linear-gradient(90deg, rgba(51, 51, 51, 0.44) 0%, rgba(0, 0, 0, 0.23) 50%, rgba(51, 51, 51, 0.44) 100%);box-shadow: 0 15px 15px rgba(0,0,0,0.0), inset 0 2px 5px rgba(255,255,255,0.2);border-radius:12px;padding:22px 20px 20px 20px;width:95%;max-width:450px;height:auto;margin:0 auto;display:flex;flex-direction:column;overflow-y:auto;}
+        #listup56{background:rgba(0,0,0,0.17);padding:0;border-radius:9px;max-height:600px;overflow-y:auto;scrollbar-width:none;}
+        #listup56::-webkit-scrollbar{display:none;}
+        
+        .modal-header56{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;}
+        .modal-header56 h2{font-size:1.1rem;color:#e4e4e7;font-weight:400;}
+        
+        .slot56{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #27272a;gap:10px;}
+        .slot-info56{display:flex;flex-direction:column;flex-grow:1;overflow:hidden;}
+        .slot56:last-child{border-bottom:none;}
+        .sample-title56{color:#6366f1;font-size:0.85rem;font-weight:600;white-space:nowrap;overflow:hidden;width:100%;text-overflow:ellipsis;}
+        .slot-num56{font-size:0.75rem;color:#71717a;min-width:12px;}
+        
+        .mode-toggle-btn56{background:rgba(99, 102, 241, 0.15);border:1px solid rgba(99, 102, 241, 0.4);color:#a5b4fc;padding:6px 12px;border-radius:30px;cursor:pointer;font-weight:600;font-size:0.7rem;text-transform:uppercase;transition:0.2s;outline:none;}
+        .mode-toggle-btn56:hover{background:rgba(99, 102, 241, 0.3);}
+
+        .file-btn56{background:rgba(255,255,255,0.04);border:none;color:#e4e4e7;padding:6px 16px;border-radius:30px;cursor:pointer;font-weight:600;font-size:0.75rem;transition:0.2s;display:inline-block;text-align:center;}
+        .bi-trash{margin-bottom:-2px;}
+
+        .visual-pad {
+            width: 140px;
+            height: 140px !important;
+            border: 2px solid rgba(244,244,244,0.2);
+            border-radius: 50%;
+            margin: 10px auto;
+            position: relative;
+            background: transparent;
+            cursor: pointer;
+            touch-action: none;
+            flex-shrink: 0;
+        }
+        .dot {
+            width: 14px;
+            height: 14px;
+            background: #00e676;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+        }
+        .dot-red {
+            width: 14px;
+            height: 14px;
+            background: #ef4444;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+        }
+
+        /* Custom Delete Modal CSS */
+        #customDeleteModal56 {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.0);
+            z-index: 10000;
+            justify-content: center;
+            align-items:flex-start;
+            padding: 20px;
+        }
+        .custom-delete-content56 {background: #333333;box-shadow: 0 15px 15px rgba(0,0,0,0.0), inset 0 2px 5px rgba(255,255,255,0.2);border-radius:12px;padding:20px 20px 20px 20px;
+            width: 100%;
+            max-width: 332px;
+            text-align: center;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .custom-delete-content56 h3 {
+            font-size: 1rem;
+            color: #f8fafc;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        .custom-delete-content56 p {
+            font-size: 0.8rem;
+            color: #94a3b8;
+            margin-bottom: 20px;
+        }
+        .custom-delete-buttons56 {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+        .custom-delete-buttons56 button {
+            flex: 1;
+            padding: 10px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: 0.2s;
+        }
+        .btn-cancel-custom56 {
+            background: rgba(255,255,255,0.08);
+            color: #fff;
+        }
+        .btn-confirm-custom56 {
+            background: #ef4444;
+            color: #fff;
+        }
+
+#po1{background: #333333;
+background: linear-gradient(180deg, rgba(51, 51, 51, 1) 0%, rgba(17, 17, 17, 1) 50%, rgba(51, 51, 51, 1) 100%);height:70%;
+width:25px; position: fixed;left:0;top:10%; border-radius:15px 0px 0px 15px; z-index:9998;}
+#po2{background: #333333;
+background: linear-gradient(180deg, rgba(51, 51, 51, 1) 0%, rgba(17, 17, 17, 1) 50%, rgba(51, 51, 51, 1) 100%);height:70%;
+width:25px; position: fixed; right:0;top:10%; border-radius:0px 15px 15px 0px; z-index:9998;}
+#po3{
+background:#111111;height:50%;
+width:14px; position: fixed; left:11px;top:19%; border-radius:11px 0px 0px 11px; z-index:9999;}
+
+#po4{
+background:#111111;height:50%;
+width:14px; position: fixed; right:11px;top:19%; border-radius:0px 11px 11px 0px; z-index:9999;}
+
+
+    </style>
+</head>
+<body>
+
+<div id='po1'></div>
+<div id='po2'></div>
+<div id='po3'></div>
+<div id='po4'></div>
+
+
+    <div class="container">
+        <div class="player-display">
+            <div class="player-sc">
+                <div class="album-art">
+                    <i class="fa-solid fa-music"></i>
+                </div>
+                
+                <div class="track-info-container">
+                    <div class="track-title" id="songTitle">Koi Audio Track Select Karein</div>
+                    <div class="track-artist" id="songArtist">Universal Formats Supported</div>
+                </div>
+
+                <button class="action-btn1" onclick="togglePlaylistModal(true)">Load playlist</button>
+            </div>
+        </div>
+
+        <div class="progress-section">
+            <div class="time-labels">
+                <span id="currentTime">0:00</span>
+                <span id="durationTime">0:00</span>
+            </div><br/>
+            <div class="progress-bar-container">
+                <input type="range" id="progressBar" min="0" max="100" value="0" step="0.1">
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="control-btn" id="prevBtn" title="Previous Track" style="width: 46px;height: 46px;"><i class="fa-solid fa-backward-step"></i></button>
+            <button class="control-btn" id="cutBtn" title="Bookmark / Cut Current Time"><i class="fa-solid fa-scissors"></i></button>
+            <button class="play-pause-btn" id="playPauseBtn" title="Play / Pause"><i class="fa-solid fa-play" id="playIcon"></i></button>
+            <button class="record-loop-btn" id="recordLoopBtn" title="Record Loop (Start/Stop A-B)"><i class="fa-solid fa-circle"></i></button>
+            <button class="control-btn" id="nextBtn" title="Next Track" style="width: 46px;height: 46px;"><i class="fa-solid fa-forward-step"></i></button>
+        </div>
+
+        <div class="effect-card" style="margin-top: 5px;">
+            <div class="master-volume">
+                <i class="fa-solid fa-volume-high" style="color:#ec4899;"></i>
+                <input type="range" id="masterVolume" min="0" max="1" value="1" step="0.01">
+            </div>
+        </div>
+
+        <div class="plugin-nav-grid">
+            <button class="plugin-nav-btn" onclick="openEffectModal('cutsModal')" style="grid-column: span 2;">
+                <i class="fa-solid fa-scissors"></i>Audio Clips
+            </button>
+            <button id="mynew-open-btn56" class="plugin-nav-btn" style="grid-column: span 2;"> 
+                <i class="fa-solid fa-laptop"></i> Samples 
+            </button>
+            <button class="plugin-nav-btn" onclick="openEffectModal('eqModal')">
+                <i class="fa-solid fa-sliders"></i> 12-Band EQ
+            </button>
+            <button class="plugin-nav-btn" onclick="openEffectModal('toneModal')">
+                <i class="fa-solid fa-wave-square"></i> 3-Band Tone
+            </button>
+            <button class="plugin-nav-btn" onclick="openEffectModal('dynamicsModal')">
+                <i class="fa-solid fa-gauge-high"></i> Dynamics
+            </button>
+            <button class="plugin-nav-btn" onclick="openEffectModal('spatialModal')">
+                <i class="fa-solid fa-headphones"></i> Spatial / Pan
+            </button>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal" id="eqModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Equalizer</h3>
+                <button class="close-modal-btn" onclick="closeAllModals()">&times;</button>
+            </div>
+<div id='pops'>
+            <div class="effect-card">
+                <div class="eq-vertical-container" id="eqContainer"></div>
+            </div></div>
+        </div>
+    </div>
+
+    <div class="modal" id="toneModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Tone Control</h3>
+                <button class="close-modal-btn" onclick="closeAllModals()">&times;</button>
+            </div>
+<div id='pops' style='padding:7px 15px;'>
+            <div class="effect-card">
+                <div class="tone-grid">
+                    <div class="tone-control">
+                        <div class="pan-labels"><span>Left (L)</span><span>Low</span><span>Right (R)</span></div>
+                        <input type="range" id="lowGain" min="-20" max="20" value="0" step="1">
+                    </div>
+                    <div class="tone-control">  
+                        <div class="pan-labels"><span>Left (L)</span><span>Mid</span><span>Right (R)</span></div>
+                        <input type="range" id="midGain" min="-20" max="20" value="0" step="1">
+                    </div>
+                    <div class="tone-control"> 
+                        <div class="pan-labels"><span>Left (L)</span><span>High</span><span>Right (R)</span></div>
+                        <input type="range" id="highGain" min="-20" max="20" value="0" step="1">
+                    </div>
+                </div>
+            </div></div>
+        </div>
+    </div>
+
+    <div class="modal" id="dynamicsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Comp & Limiter</h3>
+                <button class="close-modal-btn" onclick="closeAllModals()">&times;</button>
+            </div><div id='pops' style='padding: 15px;'>
+            <div class="effect-card">
+                <div class="dynamics-grid">
+                    <div class="dynamic-control"><label><span>Comp Threshold</span><span id="compVal">-24dB</span></label><input type="range" id="compThreshold" min="-50" max="0" value="-24" step="1"></div>
+                    <div class="dynamic-control"><label><span>Limiter Threshold</span><span id="limVal">-2dB</span></label><input type="range" id="limThreshold" min="-12" max="0" value="-2" step="0.5"></div>
+                </div>
+            </div></div>
+        </div>
+    </div>
+
+    <div class="modal" id="spatialModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Spatial & Pan Control</h3>
+                <button class="close-modal-btn" onclick="closeAllModals()">&times;</button>
+            </div><div id='pops' style='padding:15px;'>
+            <div class="effect-card">
+                <div class="spatial-grid">
+                    <div class="spatial-row">
+                        <label>Channel Converter</label>
+                        <div class="mode-buttons">
+                            <button class="mode-btn active" id="stereoBtn" onclick="setChannelMode('stereo')">Stereo</button>
+                            <button class="mode-btn" id="monoBtn" onclick="setChannelMode('mono')">Mono</button>
+                        </div>
+                    </div>
+                    <div class="pan-control-box">
+                        <div style="display:flex; justify-content:space-between; align-items:center;"><span style="font-size:0.75rem; color:#e4e4e7;">Panner</span><span style="font-size:0.7rem; color:#ec4899;" id="panValLabel">0</span></div>
+                        <div class="pan-labels"><span>Left (L)</span><span>Center</span><span>Right (R)</span></div>
+                        <input type="range" id="panSlider" min="-1" max="1" value="0" step="0.01">
+                    </div>
+                </div>
+            </div></div>
+        </div>
+    </div>
+
+    <div class="modal" id="cutsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Audio Clips</h3>
+                <button class="close-modal-btn" onclick="closeAllModals()">&times;</button>
+            </div><div id='pops' style='padding:15px;'>
+            <div class="effect-card">
+                <div class="cuts-container" id="cutsList">
+                    <div class="empty-text">Koi cut point save nahi hai. Scissors icon par click karein.</div>
+                </div>
+            </div>
+        </div></div>
+    </div>
+
+    <div class="modal" id="playlistModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>All Playlist</h3>
+                <button class="close-modal-btn" onclick="togglePlaylistModal(false)">&times;</button>
+            </div>
+            <label class="action-btn" style="display:block; text-align:center; padding:12px; margin-bottom:15px; cursor:pointer;">
+                <input type="file" id="fileInput" webkitdirectory directory multiple accept="audio/*" style="display:none;">
+                <i class="fa-solid fa-folder-open"></i> &nbsp;&nbsp;Select Music Folder
+            </label>
+
+            <div class="playlist-container" id="playlistContainer">
+                <div class="empty-text">Koi gaana saved nahi hai. 'Select SD Card / Music Folder' par click karein.</div>
+            </div>
+        </div>
+    </div>
+
+    <audio id="audioPlayer" crossorigin="anonymous"></audio>
+
+    <!-- DRUM PADS MODAL -->
+    <div id="mynew-modal56" class="mynew-modal-overlay56">
+        <div class="mynew-modal-content56">     
+<div id='po1'></div>
+<div id='po2'></div>
+<div id='po3'></div>
+<div id='po4'></div>
+
+
+            <div id="mypad56">
+                <div class="header-bar56">
+
+                    <div class="header-actions5" style='background:#C5D0A9; border-radius:8px; border:8px solid #444;width:100%; padding:16px 13px; margin-bottom:0px;'>
+                        <button class="btn56 btn-danger56" onclick="stopAllPads56()" title="Stop All">
+                            <span style='background: green;border-radius:30px;color:#fff; padding:5px 12px 7px 12px; font-weight:100; font-size:12px;box-shadow: 0 15px 15px rgba(0,0,0,0.0), inset 0 2px 3px rgba(255,255,255,0.3)'>Stop</span>
+                        </button>
+                        <button id="mynew-close-btn56" class="btn56" title="Reset">
+                            <span style='background:#333;border-radius:30px;color:silver; padding:5px 12px 7px 12px; font-weight:100; font-size:12px;box-shadow: 0 15px 15px rgba(0,0,0,0.0), inset 0 2px 3px rgba(255,255,255,0.3);'>Exit</span>                     
+                        </button>
+                        <button class="btn56" onclick="togglePadPanModal56(true)" title="Pads 3D Spatial Settings">
+                            <span style='background:#333;border-radius:30px;color:silver; padding:5px 12px 7px 12px; font-weight:100; font-size:12px;box-shadow: 0 15px 15px rgba(0,0,0,0.0), inset 0 2px 3px rgba(255,255,255,0.3)'>FX</span>                      
+                        </button>
+
+                       <button class="btn56" onclick="toggleModal56(true)" title="Samples List">
+                            <span style='background:#333;border-radius:30px;color:silver; padding:5px 12px 7px 12px; font-weight:100; font-size:12px;box-shadow: 0 15px 15px rgba(0,0,0,0.0), inset 0 2px 3px rgba(255,255,255,0.3)'>Load</span>                     
+                        </button>
+
+                        <button class="btn56 btn-danger56" onclick="confirmClearAllSamples56()" title="Clear All">
+                            <span style='background:#333;border-radius:30px;color:silver; padding:5px 12px 7px 12px; font-weight:100; font-size:12px;box-shadow: 0 15px 15px rgba(0,0,0,0.0), inset 0 2px 3px rgba(255,255,255,0.3)'>Delete</span>        
+                        </button>
+ 
+                        <div style="display: flex; align-items: center; gap: 4px; background: transparent; padding: 3px 0px; border-radius: 20px;">
+                           <button id="volMinusBtn56" style="background:#333; color:#fff; border:none; width:38px; height:38px; border-radius:50%; font-size:38px; cursor:pointer; font-weight:600; padding:0px; display: flex; align-items: center; justify-content: center;">
+                              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-caret-left-fill" viewBox="0 0 16 16">
+                                <path d="m3.86 8.753 5.482 4.796c.646.566 1.658.106 1.658-.753V3.204a1 1 0 0 0-1.659-.753l-5.48 4.796a1 1 0 0 0 0 1.506z"/>
+                              </svg>
+                            </button>
+                            <span id="sampleVolDisplay56" style="color: #333; font-size: 2rem; font-weight:900; min-width: 52px; text-align: center;">99</span>
+                            <button id="volPlusBtn56" style="background:#333; color:#fff; border:none; width:38px; height:38px; border-radius:50%; font-size:38px; cursor:pointer; font-weight:600; padding:0px; display: flex; align-items: center; justify-content: center;">
+                              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-caret-right-fill" viewBox="0 0 16 16">
+                                <path d="m12.14 8.753-5.482 4.796c-.646.566-1.658.106-1.658-.753V3.204a1 1 0 0 1 1.659-.753l5.48 4.796a1 1 0 0 1 0 1.506z"/>
+                              </svg>
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+<div style=' padding:0px 6px;margin-bottom:20px;'>
+<h3>PAD <span style='font-size:14px; font-weight:100;'>&nbsp;&nbsp;3x9</span></h3>
+</div>
+                <div class="grid56" id="pads56"></div>
+
+                <!-- Custom Delete Confirmation Pop-up -->
+                <div id="customDeleteModal56">
+                    <div class="custom-delete-content56">
+                        <h3>Sabhi Samples Delete karein?</h3>
+                        <p>Kya aap waqai sabhi saved samples hatana chahte hain?</p>
+                        <div class="custom-delete-buttons56">
+                            <button class="btn-cancel-custom56" onclick="closeCustomDeleteModal56()">Cancel</button>
+                            <button class="btn-confirm-custom56" onclick="executeClearAllSamples56()">Delete</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-overlay56" id="padPanModal56">
+                    <div class="modal56">
+                        <div class="modal-header56">
+                            <h2>Pads Panner</h2>
+                            <button class="inclo" onclick="togglePadPanModal56(false)">×</button>
+                        </div>
+                        <div id="listup56" style="display: flex; flex-direction: column; gap: 12px;border:12px solid rgba(0,0,0,0.01); ">
+                            <div style="display: flex; flex-direction: column; gap: 6px;">
+                                <div style="display: flex; align-items: center; justify-content: space-between;  padding: 8px 14px; border-radius: 8px;">
+                                    <button onclick="changeSelectedPadIndex56(-1)" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);color:#fff; width:38px; height:38px; border-radius:50%; font-size:38px; cursor:pointer; font-weight:600; padding:0px; display: flex; align-items: center; justify-content: center;">
+                                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-caret-left-fill" viewBox="0 0 16 16">
+                                        <path d="m3.86 8.753 5.482 4.796c.646.566 1.658.106 1.658-.753V3.204a1 1 0 0 0-1.659-.753l-5.48 4.796a1 1 0 0 0 0 1.506z"/>
+                                      </svg>
+                                    </button>
+                                    <span id="customSelectLabel56" style="color: #fff; font-weight: 700; font-size: 0.95rem;">01</span>
+                                    <button onclick="changeSelectedPadIndex56(1)" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);color:#fff; width:38px; height:38px; border-radius:50%; font-size:38px; cursor:pointer; font-weight:600; padding:0px; display: flex; align-items: center; justify-content: center;">
+                                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-caret-right-fill" viewBox="0 0 16 16">
+                                        <path d="m12.14 8.753-5.482 4.796c-.646.566-1.658.106-1.658-.753V3.204a1 1 0 0 1 1.659-.753l5.48 4.796a1 1 0 0 1 0 1.506z"/>
+                                      </svg>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="visual-pad" id="padVisualTarget56">
+                               <div class="dot" id="positionDot56"></div>
+                               <div class="dot-red" id="elevationDot56"></div>
+                            </div>
+                            <div style="text-align: center; font-size: 0.65rem; color: #a1a1aa;">
+                                <span style="color:#00e676;">Green Dot:</span> Left/Right & Saamne/Door &nbsp;|&nbsp; <span style="color:#ef4444;">Red Dot:</span> Upar/Niche
+                            </div>
+
+                            <div class="pan-control-box">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px;">
+                                    <span style="font-size: 0.75rem; color: #e4e4e7;" id="currentPanPadTitle56">01</span>
+                                    <span style="font-size: 0.7rem; color: #6366f1;" id="activePanValLabel56">0</span>
+                                </div>
+                                <div class="pan-labels"><span>Left (-20)</span><span>Center (0)</span><span>Right (20)</span></div>
+                                <input type="range" id="singlePanSlider56" min="-20" max="20" step="0.5" value="0" style="width: 100%; accent-color: #6366f1; height: 3px; cursor: pointer;" oninput="updateActivePadSpatialFromSliders56()">
+                            </div>
+
+                            <div class="pan-control-box">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px;">
+                                    <span style="font-size: 0.75rem; color: #e4e4e7;">Saamne / Door (Z-Axis)</span>
+                                    <span style="font-size: 0.7rem; color: #6366f1;" id="activeDepthValLabel56">0</span>
+                                </div>
+                                <div class="pan-labels"><span>Saamne (-20)</span><span>Center (0)</span><span>Door (20)</span></div>
+                                <input type="range" id="singleDepthSlider56" min="-20" max="20" step="0.5" value="0" style="width: 100%; accent-color: #6366f1; height: 3px; cursor: pointer;" oninput="updateActivePadSpatialFromSliders56()">
+                            </div>
+
+                            <div class="pan-control-box">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px;">
+                                    <span style="font-size: 0.75rem; color: #e4e4e7;">Upar / Niche (Y-Axis)</span>
+                                    <span style="font-size: 0.7rem; color: #6366f1;" id="activeElevValLabel56">0</span>
+                                </div>
+                                <div class="pan-labels"><span>Niche (-20)</span><span>Level (0)</span><span>Upar (20)</span></div>
+                                <input type="range" id="singleElevSlider56" min="-20" max="20" step="0.5" value="0" style="width: 100%; accent-color: #6366f1; height: 3px; cursor: pointer;" oninput="updateActivePadSpatialFromSliders56()">
+                            </div>
+
+                            <div class="pan-control-box">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px;">
+                                    <span style="font-size: 0.75rem; color: #e4e4e7;">1. Air Damping (Distance Treble Cut)</span>
+                                    <span style="font-size: 0.7rem; color: #6366f1;" id="airDampValLabel56">0Hz</span>
+                                </div>
+                                <input type="range" id="airDampSlider56" min="0" max="15000" step="100" value="0" style="width: 100%; accent-color: #6366f1; height: 3px; cursor: pointer;" oninput="updateActivePadSpatialFromSliders56()">
+                            </div>
+
+                            <div class="pan-control-box">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px;">
+                                    <span style="font-size: 0.75rem; color: #e4e4e7;">2. Room Reverb / Environment Size</span>
+                                    <span style="font-size: 0.7rem; color: #6366f1;" id="reverbValLabel56">0%</span>
+                                </div>
+                                <input type="range" id="reverbSlider56" min="0" max="100" step="1" value="0" style="width: 100%; accent-color: #6366f1; height: 3px; cursor: pointer;" oninput="updateActivePadSpatialFromSliders56()">
+                            </div>
+
+                            <div class="pan-control-box">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px;">
+                                    <span style="font-size: 0.75rem; color: #e4e4e7;">3. Doppler Speed Pitch Shift</span>
+                                    <span style="font-size: 0.7rem; color: #6366f1;" id="dopplerValLabel56">0</span>
+                                </div>
+                                <input type="range" id="dopplerSlider56" min="-2" max="2" step="0.1" value="0" style="width: 100%; accent-color: #6366f1; height: 3px; cursor: pointer;" oninput="updateActivePadSpatialFromSliders56()">
+                            </div>
+
+                            <div class="pan-control-box">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px;">
+                                    <span style="font-size: 0.75rem; color: #e4e4e7;">4. HRTF Binaural Headphone Mode</span>
+                                </div>
+                                <div class="mode-buttons" style="margin-top: 4px;">
+                                    <button class="mode-btn active" id="hrtfOffBtn56" onclick="setHrtfMode56(false)">Off</button>
+                                    <button class="mode-btn" id="hrtfOnBtn56" onclick="setHrtfMode56(true)">On (HRTF)</button>
+                                </div>
+                            </div>
+
+                            <div class="pan-control-box">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px;">
+                                    <span style="font-size: 0.75rem; color: #e4e4e7;">5. Occlusion / Wall Muffle Filter</span>
+                                    <span style="font-size: 0.7rem; color: #6366f1;" id="occlusionValLabel56">Off</span>
+                                </div>
+                                <input type="range" id="occlusionSlider56" min="500" max="20000" step="500" value="20000" style="width: 100%; accent-color: #6366f1; height: 3px; cursor: pointer;" oninput="updateActivePadSpatialFromSliders56()">
+                            </div>
+
+                            <div class="pan-control-box">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px;">
+                                    <span style="font-size: 0.75rem; color: #e4e4e7;">6. Pad Volume (Gain)</span>
+                                    <span style="font-size: 0.7rem; color: #6366f1;" id="padGainValLabel56">100%</span>
+                                </div>
+                                <input type="range" id="padGainSlider56" min="0" max="2" step="0.05" value="1" style="width: 100%; accent-color: #6366f1; height: 3px; cursor: pointer;" oninput="updateActivePadSpatialFromSliders56()">
+                            </div>
+
+                            <div class="pan-control-box">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px;">
+                                    <span style="font-size: 0.75rem; color: #e4e4e7;">7. Stereo Width / Spread</span>
+                                    <span style="font-size: 0.7rem; color: #6366f1;" id="stereoWidthValLabel56">100%</span>
+                                </div>
+                                <input type="range" id="stereoWidthSlider56" min="0" max="2" step="0.05" value="1" style="width: 100%; accent-color: #6366f1; height: 3px; cursor: pointer;" oninput="updateActivePadSpatialFromSliders56()">
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-overlay56" id="modal56">
+                    <div class="modal56">
+                        <div class="modal-header56">
+                            <h2>Select Audio</h2>
+                            <button class="inclo" onclick="toggleModal56(false)">×</button>
+                        </div>
+                        <div id="listup56" style='padding:5px 17px!important;'><div id="slots56"></div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const TOTAL_PADS56 = 12;
+        let padsData56 = Array.from({length: TOTAL_PADS56}, (_, i) => ({ 
+            name: "Empty", buffer: null, mode: "shot", 
+            pan: 0, depth: 0, elevation: 0, 
+            airDamp: 0, reverb: 0, doppler: 0, hrtf: false, occlusion: 20000, 
+            padGain: 1, stereoWidth: 1,
+            dataUrl: null 
+        }));
+        let audioCtx56 = null, sampleGainNode56 = null, activeSources56 = {}, activePanners56 = {}, activeGainNodes56 = {}, activeFilters56 = {}, activeConvolvers56 = {}, activeWidthNodes56 = {}, activeWetGainNodes56 = {};
+        let currentPanSelectedPadIndex56 = 0;
+        let currentSampleVol56 = 99;
+        let volumeHoldInterval56 = null;
+
+        function initAudio56() {
+            if (!audioCtx56) {
+                audioCtx56 = new (window.AudioContext || window.webkitAudioContext)();
+                sampleGainNode56 = audioCtx56.createGain();
+                sampleGainNode56.gain.value = 1;
+                sampleGainNode56.connect(audioCtx56.destination);
+            }
+            if (audioCtx56.state === 'suspended') { audioCtx56.resume(); }
+        }
+
+        function createStudioReverbImpulse56(duration, decay) {
+            let rate = audioCtx56.sampleRate;
+            let length = rate * duration;
+            let impulse = audioCtx56.createBuffer(2, length, rate);
+            let left = impulse.getChannelData(0);
+            let right = impulse.getChannelData(1);
+            for (let i = 0; i < length; i++) {
+                let n = Math.pow(1 - i / length, decay);
+                left[i] = (Math.random() * 2 - 1) * n;
+                right[i] = (Math.random() * 2 - 1) * n;
+            }
+            return impulse;
+        }
+
+        function adjustSampleVolume56(amount) {
+            currentSampleVol56 += amount;
+            if (currentSampleVol56 > 99) currentSampleVol56 = 99;
+            if (currentSampleVol56 < 0) currentSampleVol56 = 0;
+            
+            const displayStr = currentSampleVol56 < 10 ? '0' + currentSampleVol56 : currentSampleVol56;
+            document.getElementById('sampleVolDisplay56').innerText = displayStr;
+
+            if (sampleGainNode56) {
+                sampleGainNode56.gain.value = currentSampleVol56 / 99;
+            }
+        }
+
+        function setupVolumeHoldListeners56() {
+            const minusBtn = document.getElementById('volMinusBtn56');
+            const plusBtn = document.getElementById('volPlusBtn56');
+
+            const startHolding = (amount) => {
+                adjustSampleVolume56(amount);
+                if (volumeHoldInterval56) clearInterval(volumeHoldInterval56);
+                volumeHoldInterval56 = setInterval(() => {
+                    adjustSampleVolume56(amount);
+                }, 100);
+            };
+
+            const stopHolding = () => {
+                if (volumeHoldInterval56) {
+                    clearInterval(volumeHoldInterval56);
+                    volumeHoldInterval56 = null;
+                }
+            };
+
+            if (minusBtn) {
+                minusBtn.addEventListener('mousedown', () => startHolding(-1));
+                minusBtn.addEventListener('touchstart', (e) => { e.preventDefault(); startHolding(-1); });
+                minusBtn.addEventListener('mouseup', stopHolding);
+                minusBtn.addEventListener('mouseleave', stopHolding);
+                minusBtn.addEventListener('touchend', stopHolding);
+            }
+
+            if (plusBtn) {
+                plusBtn.addEventListener('mousedown', () => startHolding(1));
+                plusBtn.addEventListener('touchstart', (e) => { e.preventDefault(); startHolding(1); });
+                plusBtn.addEventListener('mouseup', stopHolding);
+                plusBtn.addEventListener('mouseleave', stopHolding);
+                plusBtn.addEventListener('touchend', stopHolding);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            setupVolumeHoldListeners56();
+
+            const padVisualTarget = document.getElementById('padVisualTarget56');
+            if (padVisualTarget) {
+                padVisualTarget.addEventListener('mousedown', (e) => { handleMouseDrag56(e); });
+                window.addEventListener('mousemove', (e) => { if (e.buttons === 1) handleMouseDrag56(e); });
+
+                padVisualTarget.addEventListener('touchstart', (e) => { e.preventDefault(); handleTouchDrag56(e); }, {passive: false});
+                padVisualTarget.addEventListener('touchmove', (e) => { e.preventDefault(); handleTouchDrag56(e); }, {passive: false});
+            }
+        });
+
+        function handleMouseDrag56(e) {
+            const padVisualTarget = document.getElementById('padVisualTarget56');
+            if (!padVisualTarget) return;
+            const rect = padVisualTarget.getBoundingClientRect();
+            let posX = e.clientX - rect.left - rect.width / 2;
+            let posY = e.clientY - rect.top - rect.height / 2;
+
+            posX = Math.max(-60, Math.min(60, posX));
+            posY = Math.max(-60, Math.min(60, posY));
+
+            let xVal = ((posX / 60) * 20).toFixed(1);
+            let zVal = ((posY / 60) * 20).toFixed(1);
+
+            document.getElementById('singlePanSlider56').value = xVal;
+            document.getElementById('singleDepthSlider56').value = zVal;
+
+            updateActivePadSpatialFromSliders56();
+        }
+
+        function handleTouchDrag56(e) {
+            const padVisualTarget = document.getElementById('padVisualTarget56');
+            if (!padVisualTarget) return;
+            const rect = padVisualTarget.getBoundingClientRect();
+
+            if (e.touches.length > 0) {
+                const touch = e.touches[0];
+                let posX = touch.clientX - rect.left - rect.width / 2;
+                let posY = touch.clientY - rect.top - rect.height / 2;
+
+                posX = Math.max(-60, Math.min(60, posX));
+                posY = Math.max(-60, Math.min(60, posY));
+
+                let xVal = ((posX / 60) * 20).toFixed(1);
+                let zVal = ((posY / 60) * 20).toFixed(1);
+                document.getElementById('singlePanSlider56').value = xVal;
+                document.getElementById('singleDepthSlider56').value = zVal;
+            }
+            updateActivePadSpatialFromSliders56();
+        }
+
+        function changeSelectedPadIndex56(direction) {
+            currentPanSelectedPadIndex56 += direction;
+            if (currentPanSelectedPadIndex56 >= TOTAL_PADS56) {
+                currentPanSelectedPadIndex56 = 0;
+            } else if (currentPanSelectedPadIndex56 < 0) {
+                currentPanSelectedPadIndex56 = TOTAL_PADS56 - 1;
+            }
+            updateSinglePanUIForPad56(currentPanSelectedPadIndex56);
+        }
+
+        let padDB56 = null;
+        const padDbRequest56 = indexedDB.open('MixTrackPadDB', 4);
+        padDbRequest56.onupgradeneeded = (e) => {
+            padDB56 = e.target.result;
+            if (!padDB56.objectStoreNames.contains('pads')) {
+                padDB56.createObjectStore('pads', { keyPath: 'trackAndPad' });
+            }
+        };
+        padDbRequest56.onsuccess = (e) => {
+            padDB56 = e.target.result;
+            loadStateForCurrentTrack56();
+        };
+
+        function saveStateToStorage56() {
+            const currentTrackName = (playlist.length > 0 && playlist[currentIndex]) ? playlist[currentIndex].name : "default_track";
+            const metaToSave = padsData56.map(p => ({ 
+                name: p.name, mode: p.mode, pan: p.pan, depth: p.depth, elevation: p.elevation,
+                airDamp: p.airDamp, reverb: p.reverb, doppler: p.doppler, hrtf: p.hrtf, occlusion: p.occlusion,
+                padGain: p.padGain, stereoWidth: p.stereoWidth
+            }));
+            localStorage.setItem('aura_pad_meta_' + currentTrackName, JSON.stringify(metaToSave));
+
+            if (padDB56) {
+                const tx = padDB56.transaction(['pads'], 'readwrite');
+                const store = tx.objectStore('pads');
+                padsData56.forEach((p, i) => {
+                    if (p.blob) {
+                        store.put({ 
+                            trackAndPad: currentTrackName + '_' + i, blob: p.blob, name: p.name, mode: p.mode, 
+                            pan: p.pan, depth: p.depth, elevation: p.elevation,
+                            airDamp: p.airDamp, reverb: p.reverb, doppler: p.doppler, hrtf: p.hrtf, occlusion: p.occlusion,
+                            padGain: p.padGain, stereoWidth: p.stereoWidth
+                        });
+                    }
+                });
+            }
+        }
+
+        async function loadStateForCurrentTrack56() {
+            const currentTrackName = (playlist.length > 0 && playlist[currentIndex]) ? playlist[currentIndex].name : "default_track";
+            const savedMeta = localStorage.getItem('aura_pad_meta_' + currentTrackName);
+            
+            padsData56 = Array.from({length: TOTAL_PADS56}, (_, i) => ({ name: "Empty", buffer: null, blob: null, mode: "shot", pan: 0, depth: 0, elevation: 0, airDamp: 0, reverb: 0, doppler: 0, hrtf: false, occlusion: 20000, padGain: 1, stereoWidth: 1 }));
+            
+            if (!padDB56) {
+                render56();
+                updateSinglePanUIForPad56(currentPanSelectedPadIndex56);
+                return;
+            }
+
+            const tx = padDB56.transaction(['pads'], 'readonly');
+            const store = tx.objectStore('pads');
+            
+            for (let i = 0; i < TOTAL_PADS56; i++) {
+                const req = store.get(currentTrackName + '_' + i);
+                req.onsuccess = async () => {
+                    const data = req.result;
+                    if (data && data.blob) {
+                        padsData56[i].blob = data.blob;
+                        padsData56[i].name = data.name;
+                        padsData56[i].mode = data.mode || "shot";
+                        padsData56[i].pan = data.pan !== undefined ? data.pan : 0;
+                        padsData56[i].depth = data.depth !== undefined ? data.depth : 0;
+                        padsData56[i].elevation = data.elevation !== undefined ? data.elevation : 0;
+                        padsData56[i].airDamp = data.airDamp !== undefined ? data.airDamp : 0;
+                        padsData56[i].reverb = data.reverb !== undefined ? data.reverb : 0;
+                        padsData56[i].doppler = data.doppler !== undefined ? data.doppler : 0;
+                        padsData56[i].hrtf = data.hrtf !== undefined ? data.hrtf : false;
+                        padsData56[i].occlusion = data.occlusion !== undefined ? data.occlusion : 20000;
+                        padsData56[i].padGain = data.padGain !== undefined ? data.padGain : 1;
+                        padsData56[i].stereoWidth = data.stereoWidth !== undefined ? data.stereoWidth : 1;
+                        
+                        try {
+                            initAudio56();
+                            const arrayBuffer = await data.blob.arrayBuffer();
+                            padsData56[i].buffer = await audioCtx56.decodeAudioData(arrayBuffer);
+                        } catch(err) {}
+                        render56();
+                        updateSinglePanUIForPad56(currentPanSelectedPadIndex56);
+                    }
+                };
+            }
+
+            if (savedMeta) {
+                try {
+                    const parsed = JSON.parse(savedMeta);
+                    parsed.forEach((meta, i) => {
+                        if(i < TOTAL_PADS56) {
+                            if (padsData56[i].name === "Empty" && meta.name !== "Empty") {
+                                padsData56[i].name = meta.name;
+                            }
+                            padsData56[i].mode = meta.mode || padsData56[i].mode;
+                            padsData56[i].pan = meta.pan !== undefined ? meta.pan : padsData56[i].pan;
+                            padsData56[i].depth = meta.depth !== undefined ? meta.depth : padsData56[i].depth;
+                            padsData56[i].elevation = meta.elevation !== undefined ? meta.elevation : padsData56[i].elevation;
+                            padsData56[i].airDamp = meta.airDamp !== undefined ? meta.airDamp : padsData56[i].airDamp;
+                            padsData56[i].reverb = meta.reverb !== undefined ? meta.reverb : padsData56[i].reverb;
+                            padsData56[i].doppler = meta.doppler !== undefined ? meta.doppler : padsData56[i].doppler;
+                            padsData56[i].hrtf = meta.hrtf !== undefined ? meta.hrtf : padsData56[i].hrtf;
+                            padsData56[i].occlusion = meta.occlusion !== undefined ? meta.occlusion : padsData56[i].occlusion;
+                            padsData56[i].padGain = meta.padGain !== undefined ? meta.padGain : padsData56[i].padGain;
+                            padsData56[i].stereoWidth = meta.stereoWidth !== undefined ? meta.stereoWidth : padsData56[i].stereoWidth;
+                        }
+                    });
+                } catch(e) {}
+            }
+            render56();
+            updateSinglePanUIForPad56(currentPanSelectedPadIndex56);
+        }
+
+        function render56() {
+            const grid = document.getElementById('pads56');
+            if(!grid) return;
+            grid.innerHTML = '';
+            padsData56.forEach((p, i) => {
+                const padNumStr = (i + 1) < 10 ? '0' + (i + 1) : (i + 1);
+                const div = document.createElement('div');
+                div.className = 'pad56';
+                div.id = `pad56-${i}`;
+                div.innerHTML = `
+                    <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;">
+                        <span style="font-size: 0.85rem; font-weight: 700; color: #d4d4d8;">Pad ${padNumStr}</span>
+                        <span style="font-size: 0.65rem; color: #818cf8; text-transform: uppercase; font-weight: 600; opacity: 0.85;">${p.mode}</span>
+                    </div>
+                `;
+                div.addEventListener('mousedown', (e) => handlePadPressStart56(i, e));
+                div.addEventListener('mouseup', (e) => handlePadPressEnd56(i, e));
+                div.addEventListener('mouseleave', (e) => handlePadPressEnd56(i, e));
+                div.addEventListener('touchstart', (e) => { e.preventDefault(); handlePadPressStart56(i, e); }, {passive: false});
+                div.addEventListener('touchend', (e) => { e.preventDefault(); handlePadPressEnd56(i, e); }, {passive: false});
+                grid.appendChild(div);
+            });
+
+            const slots = document.getElementById('slots56');
+            if(!slots) return;
+            slots.innerHTML = '';
+            padsData56.forEach((p, i) => {
+                const padNumStr = (i + 1) < 10 ? '0' + (i + 1) : (i + 1);
+                slots.innerHTML += `
+                    <div class="slot56">
+                        <span class="slot-num56">${padNumStr}</span>
+                        <div class="slot-info56">
+                            <span class="sample-title56" title="${p.name}">${p.name}</span>
+                        </div>
+                        <button class="mode-toggle-btn56" onclick="cycleMode56(${i})">${p.mode}</button>
+                        <label class="file-btn56">Select<input type="file" onchange="uploadSample56(${i}, this)" accept="audio/*" style="display:none;"></label>
+                    </div>`;
+            });
+        }
+
+        function updateSinglePanUIForPad56(i) {
+            const pad = padsData56[i];
+            const slider = document.getElementById('singlePanSlider56');
+            const depthSlider = document.getElementById('singleDepthSlider56');
+            const elevSlider = document.getElementById('singleElevSlider56');
+            
+            const airDampSlider = document.getElementById('airDampSlider56');
+            const reverbSlider = document.getElementById('reverbSlider56');
+            const dopplerSlider = document.getElementById('dopplerSlider56');
+            const occlusionSlider = document.getElementById('occlusionSlider56');
+            const padGainSlider = document.getElementById('padGainSlider56');
+            const stereoWidthSlider = document.getElementById('stereoWidthSlider56');
+
+            const titleEl = document.getElementById('currentPanPadTitle56');
+            const labelEl = document.getElementById('activePanValLabel56');
+            const depthLabelEl = document.getElementById('activeDepthValLabel56');
+            const elevLabelEl = document.getElementById('activeElevValLabel56');
+
+            const airDampLabel = document.getElementById('airDampValLabel56');
+            const reverbLabel = document.getElementById('reverbValLabel56');
+            const dopplerLabel = document.getElementById('dopplerValLabel56');
+            const occlusionLabel = document.getElementById('occlusionValLabel56');
+            const padGainLabel = document.getElementById('padGainValLabel56');
+            const stereoWidthLabel = document.getElementById('stereoWidthValLabel56');
+
+            const positionDot = document.getElementById('positionDot56');
+            const elevationDot = document.getElementById('elevationDot56');
+            const selectLabel = document.getElementById('customSelectLabel56');
+
+            if(slider && titleEl && labelEl) {
+                slider.value = pad.pan;
+                depthSlider.value = pad.depth;
+                elevSlider.value = pad.elevation;
+
+                if(airDampSlider) airDampSlider.value = pad.airDamp;
+                if(reverbSlider) reverbSlider.value = pad.reverb;
+                if(dopplerSlider) dopplerSlider.value = pad.doppler;
+                if(occlusionSlider) occlusionSlider.value = pad.occlusion;
+                if(padGainSlider) padGainSlider.value = pad.padGain;
+                if(stereoWidthSlider) stereoWidthSlider.value = pad.stereoWidth;
+
+                const padNumStr = (i + 1) < 10 ? '0' + (i + 1) : (i + 1);
+                titleEl.innerText = padNumStr;
+                if(selectLabel) selectLabel.innerText = padNumStr;
+                
+                labelEl.innerText = pad.pan;
+                depthLabelEl.innerText = pad.depth;
+                elevLabelEl.innerText = pad.elevation;
+
+                if(airDampLabel) airDampLabel.innerText = pad.airDamp + 'Hz';
+                if(reverbLabel) reverbLabel.innerText = pad.reverb + '%';
+                if(dopplerLabel) dopplerLabel.innerText = pad.doppler;
+                if(occlusionLabel) occlusionLabel.innerText = pad.occlusion >= 20000 ? 'Off' : pad.occlusion + 'Hz';
+                if(padGainLabel) padGainLabel.innerText = Math.round(pad.padGain * 100) + '%';
+                if(stereoWidthLabel) stereoWidthLabel.innerText = Math.round(pad.stereoWidth * 100) + '%';
+
+                setHrtfModeUI56(pad.hrtf);
+
+                if (positionDot) {
+                    const dotX = 70 + (pad.pan / 20) * 60;
+                    const dotY = 70 + (pad.depth / 20) * 60;
+                    positionDot.style.left = `${dotX}px`;
+                    positionDot.style.top = `${dotY}px`;
+                }
+
+                if (elevationDot) {
+                    const elevY = 70 - (pad.elevation / 20) * 60;
+                    elevationDot.style.left = `70px`;
+                    elevationDot.style.top = `${elevY}px`;
+                }
+            }
+        }
+
+        function setHrtfMode56(isHrtf) {
+            padsData56[currentPanSelectedPadIndex56].hrtf = isHrtf;
+            setHrtfModeUI56(isHrtf);
+            updateActivePadSpatialFromSliders56();
+        }
+
+        function setHrtfModeUI56(isHrtf) {
+            const offBtn = document.getElementById('hrtfOffBtn56');
+            const onBtn = document.getElementById('hrtfOnBtn56');
+            if(offBtn && onBtn) {
+                offBtn.classList.toggle('active', !isHrtf);
+                onBtn.classList.toggle('active', isHrtf);
+            }
+        }
+
+        function updateActivePadSpatialFromSliders56() {
+            let i = currentPanSelectedPadIndex56;
+            const slider = document.getElementById('singlePanSlider56');
+            const depthSlider = document.getElementById('singleDepthSlider56');
+            const elevSlider = document.getElementById('singleElevSlider56');
+            
+            const airDampSlider = document.getElementById('airDampSlider56');
+            const reverbSlider = document.getElementById('reverbSlider56');
+            const dopplerSlider = document.getElementById('dopplerSlider56');
+            const occlusionSlider = document.getElementById('occlusionSlider56');
+            const padGainSlider = document.getElementById('padGainSlider56');
+            const stereoWidthSlider = document.getElementById('stereoWidthSlider56');
+
+            padsData56[i].pan = parseFloat(slider.value);
+            padsData56[i].depth = parseFloat(depthSlider.value);
+            padsData56[i].elevation = parseFloat(elevSlider.value);
+            
+            if(airDampSlider) padsData56[i].airDamp = parseFloat(airDampSlider.value);
+            if(reverbSlider) padsData56[i].reverb = parseFloat(reverbSlider.value);
+            if(dopplerSlider) padsData56[i].doppler = parseFloat(dopplerSlider.value);
+            if(occlusionSlider) padsData56[i].occlusion = parseFloat(occlusionSlider.value);
+            if(padGainSlider) padsData56[i].padGain = parseFloat(padGainSlider.value);
+            if(stereoWidthSlider) padsData56[i].stereoWidth = parseFloat(stereoWidthSlider.value);
+
+            updateSinglePanUIForPad56(i);
+
+            const now = audioCtx56.currentTime;
+            
+            if (activePanners56[i]) {
+                try {
+                    let panner = activePanners56[i];
+                    // Map -20 to +20 range cleanly into Web Audio 3D spatial coordinates
+                    let scaledX = padsData56[i].pan * 0.75;
+                    let scaledY = padsData56[i].elevation * 0.75;
+                    let scaledZ = padsData56[i].depth * 0.75;
+
+                    if (panner.positionX) {
+                        panner.positionX.setTargetAtTime(scaledX, now, 0.03);
+                        panner.positionY.setTargetAtTime(scaledY, now, 0.03);
+                        panner.positionZ.setTargetAtTime(scaledZ, now, 0.03);
+                    } else if (panner.pan) {
+                        panner.pan.setTargetAtTime(Math.max(-1, Math.min(1, padsData56[i].pan / 20)), now, 0.03);
+                    }
+                } catch(err) {}
+            }
+
+            if (activeFilters56[i]) {
+                let filterNode = activeFilters56[i];
+                let cutoffFreq = Math.min(padsData56[i].airDamp > 0 ? padsData56[i].airDamp : 20000, padsData56[i].occlusion);
+                filterNode.frequency.setTargetAtTime(cutoffFreq, now, 0.03);
+            }
+
+            if (activeWetGainNodes56[i]) {
+                try {
+                    let wetVal = (padsData56[i].reverb / 100) * 0.8;
+                    activeWetGainNodes56[i].gain.setTargetAtTime(wetVal, now, 0.03);
+                } catch(err) {}
+            }
+
+            if (activeGainNodes56[i]) {
+                try {
+                    activeGainNodes56[i].gain.setTargetAtTime(padsData56[i].padGain, now, 0.03);
+                } catch(err) {}
+            }
+
+            if (activeSources56[i]) {
+                try {
+                    let newRate = Math.max(0.5, Math.min(2.0, 1.0 + (padsData56[i].doppler * 0.1)));
+                    activeSources56[i].playbackRate.setTargetAtTime(newRate, now, 0.03);
+                } catch(err) {}
+            }
+
+            if (activeWidthNodes56[i]) {
+                try {
+                    let spreadVal = padsData56[i].stereoWidth;
+                    let sideGainVal = spreadVal;
+                    let midGainVal = 2.0 - spreadVal;
+                    if (activeWidthNodes56[i].sideGain && activeWidthNodes56[i].midGain) {
+                        activeWidthNodes56[i].sideGain.gain.setTargetAtTime(sideGainVal, now, 0.03);
+                        activeWidthNodes56[i].midGain.gain.setTargetAtTime(midGainVal, now, 0.03);
+                    }
+                } catch(err) {}
+            }
+
+            saveStateToStorage56();
+        }
+
+        function togglePadPanModal56(show) {
+            const modal = document.getElementById('padPanModal56');
+            if(modal) {
+                modal.style.display = show ? 'flex' : 'none';
+                if(show) {
+                    updateSinglePanUIForPad56(currentPanSelectedPadIndex56);
+                }
+            }
+        }
+
+        function handlePadPressStart56(i, e) {
+            initAudio56();
+            const pad = padsData56[i];
+            if (!pad.buffer) return;
+            
+            for (let pIdx in activeSources56) {
+                if (activeSources56[pIdx] && parseInt(pIdx) !== i) {
+                    let activeIdNum = parseInt(pIdx);
+                    if ((i <= 2 && activeIdNum >= 3) || (i >= 3 && activeIdNum <= 2)) {
+                        stopPadSourceWithFade56(activeIdNum, 4.0);
+                    } else if (i <= 2 && activeIdNum <= 2) {
+                        stopPadSourceWithFade56(activeIdNum, 4.0);
+                    } else {
+                        stopPadSource56(activeIdNum);
+                    }
+                }
+            }
+
+            if (activeSources56[i]) {
+                if (i <= 2) {
+                    stopPadSourceWithFade56(i, 4.0);
+                } else {
+                    stopPadSource56(i);
+                }
+                return;
+            }
+
+            if (pad.mode === 'shot') {
+                playSampleNow56(i, false);
+            } else if (pad.mode === 'loop') {
+                playSampleNow56(i, false);
+            } else if (pad.mode === 'hold') {
+                playSampleNow56(i, true);
+            }
+        }
+
+        function handlePadPressEnd56(i, e) {
+            const pad = padsData56[i];
+            if (pad.mode === 'hold') {
+                if (i <= 2) {
+                    stopPadSourceWithFade56(i, 4.0);
+                } else {
+                    stopPadSource56(i);
+                }
+            }
+        }
+
+        function playSampleNow56(i, forceLoop) {
+            if (i <= 2) {
+                stopPadSourceWithFade56(i, 4.0);
+            } else {
+                stopPadSource56(i);
+            }
+
+            const pad = padsData56[i];
+            const el = document.getElementById(`pad56-${i}`);
+            const source = audioCtx56.createBufferSource();
+            source.buffer = pad.buffer;
+            source.loop = forceLoop || (pad.mode === 'loop');
+            
+            source.playbackRate.setValueAtTime(Math.max(0.5, Math.min(2.0, 1.0 + (pad.doppler * 0.1))), audioCtx56.currentTime);
+
+            const pGain = audioCtx56.createGain();
+            pGain.gain.setValueAtTime(pad.padGain, audioCtx56.currentTime);
+            activeGainNodes56[i] = pGain;
+
+            const lowPassFilter = audioCtx56.createBiquadFilter();
+            lowPassFilter.type = 'lowpass';
+            let cutoff = Math.min(pad.airDamp > 0 ? pad.airDamp : 20000, pad.occlusion);
+            lowPassFilter.frequency.value = cutoff;
+            activeFilters56[i] = lowPassFilter;
+
+            let widthNodeContainer = {};
+            try {
+                let splitter = audioCtx56.createChannelSplitter(2);
+                let merger = audioCtx56.createChannelMerger(2);
+                let midGain = audioCtx56.createGain();
+                let sideGain = audioCtx56.createGain();
+
+                let spreadVal = pad.stereoWidth;
+                sideGain.gain.value = spreadVal;
+                midGain.gain.value = 2.0 - spreadVal;
+
+                widthNodeContainer.midGain = midGain;
+                widthNodeContainer.sideGain = sideGain;
+                activeWidthNodes56[i] = widthNodeContainer;
+            } catch(e) {}
+
+            try {
+                let panner;
+                if (typeof PannerNode !== 'undefined') {
+                    let scaledX = (pad.pan !== undefined ? pad.pan : 0) * 0.75;
+                    let scaledY = (pad.elevation !== undefined ? pad.elevation : 0) * 0.75;
+                    let scaledZ = (pad.depth !== undefined ? pad.depth : 0) * 0.75;
+
+                    panner = new PannerNode(audioCtx56, {
+                        panningModel: pad.hrtf ? 'HRTF' : 'equalpower',
+                        distanceModel: 'inverse',
+                        refDistance: 1,
+                        maxDistance: 10000,
+                        rolloffFactor: 1,
+                        positionX: scaledX,
+                        positionY: scaledY,
+                        positionZ: scaledZ
+                    });
+                } else if (audioCtx56.createStereoPanner) {
+                    panner = audioCtx56.createStereoPanner();
+                    panner.pan.value = Math.max(-1, Math.min(1, (pad.pan || 0) / 20));
+                }
+                activePanners56[i] = panner;
+
+                source.connect(lowPassFilter);
+                if (panner) {
+                    lowPassFilter.connect(panner);
+                    panner.connect(pGain);
+                } else {
+                    lowPassFilter.connect(pGain);
+                }
+            } catch(err) {
+                source.connect(lowPassFilter);
+                lowPassFilter.connect(pGain);
+            }
+
+            const convolver = audioCtx56.createConvolver();
+            convolver.buffer = createStudioReverbImpulse56(2.2, 2.8);
+            activeConvolvers56[i] = convolver;
+
+            const wetGain = audioCtx56.createGain();
+            wetGain.gain.value = (pad.reverb / 100) * 0.8;
+            activeWetGainNodes56[i] = wetGain;
+
+            lowPassFilter.connect(convolver);
+            convolver.connect(wetGain);
+            wetGain.connect(sampleGainNode56);
+
+            pGain.connect(sampleGainNode56);
+
+            source.startTime = audioCtx56.currentTime;
+            activeSources56[i] = source;
+            el.classList.add('active56');
+            source.onended = () => {
+                if (activeSources56[i] === source) {
+                    activeSources56[i] = null;
+                    activePanners56[i] = null;
+                    activeGainNodes56[i] = null;
+                    activeFilters56[i] = null;
+                    activeConvolvers56[i] = null;
+                    activeWetGainNodes56[i] = null;
+                    activeWidthNodes56[i] = null;
+                    el.classList.remove('active56');
+                }
+            };
+            source.start(0);
+        }
+
+        function stopPadSource56(i) {
+            if (activeSources56[i]) {
+                const src = activeSources56[i];
+                const el = document.getElementById(`pad56-${i}`);
+                try { src.stop(); } catch(err) {}
+                activeSources56[i] = null;
+                activePanners56[i] = null;
+                activeGainNodes56[i] = null;
+                activeFilters56[i] = null;
+                activeConvolvers56[i] = null;
+                activeWetGainNodes56[i] = null;
+                activeWidthNodes56[i] = null;
+                if (el) { el.classList.remove('active56'); }
+            }
+        }
+
+        function stopPadSourceWithFade56(i, fadeDuration) {
+            if (activeSources56[i] && activeGainNodes56[i] && audioCtx56) {
+                const gNode = activeGainNodes56[i];
+                const src = activeSources56[i];
+                const el = document.getElementById(`pad56-${i}`);
+                
+                try {
+                    let currentVal = gNode.gain.value;
+                    gNode.gain.cancelScheduledValues(audioCtx56.currentTime);
+                    gNode.gain.setValueAtTime(currentVal, audioCtx56.currentTime);
+                    gNode.gain.linearRampToValueAtTime(0.0001, audioCtx56.currentTime + fadeDuration);
+                    
+                    setTimeout(() => {
+                        try { src.stop(); } catch(err) {}
+                        activeSources56[i] = null;
+                        activePanners56[i] = null;
+                        activeGainNodes56[i] = null;
+                        activeFilters56[i] = null;
+                        activeConvolvers56[i] = null;
+                        activeWetGainNodes56[i] = null;
+                        activeWidthNodes56[i] = null;
+                        if (el) { el.classList.remove('active56'); }
+                    }, fadeDuration * 1000 + 100);
+                } catch(e) {
+                    stopPadSource56(i);
+                }
+            } else {
+                stopPadSource56(i);
+            }
+        }
+
+        function stopAllPads56() {
+            for (let idx in activeSources56) { 
+                if (activeSources56[idx]) {
+                    let pIdNum = parseInt(idx);
+                    stopPadSourceWithFade56(pIdNum, 4.0);
+                }
+            }
+        }
+
+        async function uploadSample56(i, input) {
+            initAudio56();
+            const file = input.files[0];
+            if (!file) return;
+            try {
+                const arrayBuffer = await file.arrayBuffer();
+                const audioBuffer = await audioCtx56.decodeAudioData(arrayBuffer);
+                padsData56[i].buffer = audioBuffer;
+                padsData56[i].blob = file;
+                padsData56[i].name = file.name.replace(/\.[^/.]+$/, "");
+                saveStateToStorage56();
+                render56();
+                updateSinglePanUIForPad56(currentPanSelectedPadIndex56);
+            } catch (e) { alert("Invalid or too large audio file format."); }
+        }
+
+        function cycleMode56(i) {
+            if (i <= 2) {
+                stopPadSourceWithFade56(i, 4.0);
+            } else {
+                stopPadSource56(i);
+            }
+
+            const modes = ['shot', 'loop', 'hold'];
+            let currentIndex = modes.indexOf(padsData56[i].mode);
+            padsData56[i].mode = modes[(currentIndex + 1) % modes.length];
+            saveStateToStorage56();
+            render56();
+            updateSinglePanUIForPad56(currentPanSelectedPadIndex56);
+        }
+
+        function confirmClearAllSamples56() {
+            document.getElementById('customDeleteModal56').style.display = 'flex';
+        }
+
+        function closeCustomDeleteModal56() {
+            document.getElementById('customDeleteModal56').style.display = 'none';
+        }
+
+        function executeClearAllSamples56() {
+            closeCustomDeleteModal56();
+            clearAllSamples56();
+        }
+
+        function clearAllSamples56() {
+            stopAllPads56();
+            padsData56 = Array.from({length: TOTAL_PADS56}, (_, i) => ({ name: "Empty", buffer: null, blob: null, mode: "shot", pan: 0, depth: 0, elevation: 0, airDamp: 0, reverb: 0, doppler: 0, hrtf: false, occlusion: 20000, padGain: 1, stereoWidth: 1 }));
+            const currentTrackName = (playlist.length > 0 && playlist[currentIndex]) ? playlist[currentIndex].name : "default_track";
+            localStorage.removeItem('aura_pad_meta_' + currentTrackName);
+            if (padDB56) {
+                const tx = padDB56.transaction(['pads'], 'readwrite');
+                const store = tx.objectStore('pads');
+                for(let i=0; i<TOTAL_PADS56; i++) {
+                    store.delete(currentTrackName + '_' + i);
+                }
+            }
+            render56();
+            updateSinglePanUIForPad56(currentPanSelectedPadIndex56);
+        }
+
+        function toggleModal56(show) { document.getElementById('modal56').style.display = show ? 'flex' : 'none'; }
+        window.addEventListener('DOMContentLoaded', () => { render56(); updateSinglePanUIForPad56(currentPanSelectedPadIndex56); });
+    </script>
+</div>
+
+<script>
+const modal56 = document.getElementById('mynew-modal56');
+const openBtn56 = document.getElementById('mynew-open-btn56');
+const closeBtn56 = document.getElementById('mynew-close-btn56');
+openBtn56.addEventListener('click', () => { modal56.classList.add('active56'); });
+closeBtn56.addEventListener('click', () => { modal56.classList.remove('active56'); });
+modal56.largeOverlayClick = function(e) { if (e.target === modal56) { modal56.classList.remove('active56'); } };
+modal56.addEventListener('click', modal56.largeOverlayClick);
+</script>
+
+<script>
+        let playlist = [];
+        let audioCuts = JSON.parse(localStorage.getItem('savedAudioCutsList')) || {};
+        let currentIndex = 0;
+        let isPlaying = false;
+        let isSeeking = false;
+        let isRecordingLoop = false;
+        let loopStartTime = 0;
+        let loopEndTime = 0;
+        let lastRecordedEndPoint = 0;
+        let exitLoopAfterCurrentCycle = false;
+
+        const audio = document.getElementById('audioPlayer');
+        const songTitle = document.getElementById('songTitle');
+        const songArtist = document.getElementById('songArtist');
+        const playPauseBtn = document.getElementById('playPauseBtn');
+        const playIcon = document.getElementById('playIcon');
+        const recordLoopBtn = document.getElementById('recordLoopBtn');
+        const playlistContainer = document.getElementById('playlistContainer');
+        const progressBar = document.getElementById('progressBar');
+        const currentTimeEl = document.getElementById('currentTime');
+        const durationTimeEl = document.getElementById('durationTime');
+        const cutsList = document.getElementById('cutsList');
+
+        let audioCtx, sourceNode, gainNode;
+        let lowFilter, midFilter, highFilter;
+        let compressorNode, limiterNode;
+        let stereoPannerNode;
+        let mergerNode, splitterNode;
+        let eqFilters = [];
+        let isAudioInit = false;
+        let currentMode = 'stereo';
+
+        const eqFrequencies = [32, 64, 125, 250, 500, 1000, 2000, 4000, 8000, 12000, 14000, 16000];
+        const eqContainer = document.getElementById('eqContainer');
+        
+        eqFrequencies.forEach((freq, index) => {
+            const row = document.createElement('div');
+            row.className = 'eq-row';
+            row.innerHTML = `<span style="font-size:0.65rem; color:#94a3b8;">${freq >= 1000 ? (freq/1000)+'kHz' : freq+'Hz'}</span><input type="range" data-index="${index}" min="-20" max="20" value="0" step="1"><span id="eqVal${index}">0dB</span>`;
+            eqContainer.appendChild(row);
+        });
+
+        let playlistDB;
+        const dbRequest = indexedDB.open('MixTrackPlaylistDB', 1);
+        dbRequest.onupgradeneeded = (e) => {
+            playlistDB = e.target.result;
+            if (!playlistDB.objectStoreNames.contains('tracks')) {
+                playlistDB.createObjectStore('tracks', { keyPath: 'id', autoIncrement: true });
+            }
+        };
+        dbRequest.onsuccess = (e) => {
+            playlistDB = e.target.result;
+            loadStoredPlaylistFromDB();
+        };
+
+        function saveTrackToDB(trackData) {
+            return new Promise((resolve) => {
+                const tx = playlistDB.transaction(['tracks'], 'readwrite');
+                const store = tx.objectStore('tracks');
+                store.add(trackData);
+                tx.oncomplete = () => resolve();
+            });
+        }
+
+        function clearPlaylistDB() {
+            return new Promise((resolve) => {
+                const tx = playlistDB.transaction(['tracks'], 'readwrite');
+                const store = tx.objectStore('tracks');
+                const req = store.clear();
+                req.onsuccess = () => resolve();
+            });
+        }
+
+        function loadStoredPlaylistFromDB() {
+            if (!playlistDB) return;
+            const tx = playlistDB.transaction(['tracks'], 'readonly');
+            const store = tx.objectStore('tracks');
+            const req = store.getAll();
+            req.onsuccess = () => {
+                const storedTracks = req.result;
+                if (storedTracks && storedTracks.length > 0) {
+                    playlist = storedTracks.map(item => ({ name: item.name, data: URL.createObjectURL(item.blob) }));
+                    renderPlaylist();
+                    if (playlist.length > 0 && !audio.src) { loadTrack(0); }
+                }
+            };
+        }
+
+        function formatTime(seconds) {
+            if (isNaN(seconds)) return "0:00";
+            const minutes = Math.floor(seconds / 60);
+            const remainingSeconds = Math.floor(seconds % 60);
+            return `${minutes}:${remainingSeconds < 10 ? '0' : ''}${remainingSeconds}`;
+        }
+
+        function openEffectModal(modalId) {
+            closeAllModals();
+            document.getElementById(modalId).style.display = 'flex';
+            if(modalId === 'cutsModal') { renderCutsList(); }
+        }
+
+        function closeAllModals() { document.querySelectorAll('.modal').forEach(m => m.style.display = 'none'); }
+        function togglePlaylistModal(show) {
+            document.getElementById('playlistModal').style.display = show ? 'flex' : 'none';
+            if (show) renderPlaylist();
+        }
+
+        function initWebAudio() {
+            if (isAudioInit) return;
+            try {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContext();
+                sourceNode = audioCtx.createMediaElementSource(audio);
+                eqFilters = eqFrequencies.map(freq => {
+                    let filter = audioCtx.createBiquadFilter();
+                    filter.type = 'peaking';
+                    filter.frequency.value = freq;
+                    filter.gain.value = 0;
+                    filter.Q.value = 1.4;
+                    return filter;
+                });
+                lowFilter = audioCtx.createBiquadFilter(); lowFilter.type = 'lowshelf'; lowFilter.frequency.value = 320;
+                midFilter = audioCtx.createBiquadFilter(); midFilter.type = 'peaking'; midFilter.frequency.value = 1000;
+                highFilter = audioCtx.createBiquadFilter(); highFilter.type = 'highshelf'; highFilter.frequency.value = 3200;
+                compressorNode = audioCtx.createDynamicsCompressor(); compressorNode.threshold.value = -24; compressorNode.knee.value = 30; compressorNode.ratio.value = 12;
+                limiterNode = audioCtx.createDynamicsCompressor(); limiterNode.threshold.value = -2; limiterNode.ratio.value = 20;
+                splitterNode = audioCtx.createChannelSplitter(2);
+                mergerNode = audioCtx.createChannelMerger(2);
+                
+                if (audioCtx.createStereoPanner) {
+                    stereoPannerNode = audioCtx.createStereoPanner();
+                    stereoPannerNode.pan.value = 0;
+                }
+
+                gainNode = audioCtx.createGain();
+                updateAudioRouting();
+                isAudioInit = true;
+                setupControlsListeners();
+            } catch (e) { console.error(e); }
+        }
+
+        function updateAudioRouting() {
+            if (!audioCtx) return;
+            try {
+                sourceNode.disconnect();
+                eqFilters.forEach(f => f.disconnect());
+                lowFilter.disconnect(); midFilter.disconnect(); highFilter.disconnect();
+                compressorNode.disconnect(); limiterNode.disconnect();
+                splitterNode.disconnect(); mergerNode.disconnect();
+                if (stereoPannerNode) stereoPannerNode.disconnect();
+                gainNode.disconnect();
+            } catch(err) {}
+
+            let lastNode = sourceNode;
+            eqFilters.forEach(filter => { lastNode.connect(filter); lastNode = filter; });
+            lastNode.connect(lowFilter);
+            lowFilter.connect(midFilter);
+            midFilter.connect(highFilter);
+            highFilter.connect(compressorNode);
+            compressorNode.connect(limiterNode);
+
+            if (currentMode === 'mono') {
+                limiterNode.connect(splitterNode);
+                splitterNode.connect(mergerNode, 0, 0);
+                splitterNode.connect(mergerNode, 0, 1);
+                if (stereoPannerNode) { mergerNode.connect(stereoPannerNode); stereoPannerNode.connect(gainNode); }
+                else { mergerNode.connect(gainNode); }
+            } else {
+                if (stereoPannerNode) { limiterNode.connect(stereoPannerNode); stereoPannerNode.connect(gainNode); }
+                else { limiterNode.connect(gainNode); }
+            }
+            gainNode.connect(audioCtx.destination);
+        }
+
+        function setChannelMode(mode) {
+            currentMode = mode;
+            document.getElementById('stereoBtn').classList.toggle('active', mode === 'stereo');
+            document.getElementById('monoBtn').classList.toggle('active', mode === 'mono');
+            if (isAudioInit) { updateAudioRouting(); }
+        }
+
+        function setupControlsListeners() {
+            eqContainer.querySelectorAll('input[type="range"]').forEach(slider => {
+                slider.addEventListener('input', (e) => {
+                    const idx = e.target.getAttribute('data-index');
+                    const val = parseFloat(e.target.value);
+                    document.getElementById(`eqVal${idx}`).innerText = (val > 0 ? '+' : '') + val + 'dB';
+                    if (eqFilters[idx]) { eqFilters[idx].gain.value = val; }
+                });
+            });
+
+            document.getElementById('lowGain').addEventListener('input', (e) => { if (lowFilter) lowFilter.gain.value = parseFloat(e.target.value); });
+            document.getElementById('midGain').addEventListener('input', (e) => { if (midFilter) midFilter.gain.value = parseFloat(e.target.value); });
+            document.getElementById('highGain').addEventListener('input', (e) => { if (highFilter) highFilter.gain.value = parseFloat(e.target.value); });
+            
+            document.getElementById('compThreshold').addEventListener('input', (e) => {
+                const val = parseFloat(e.target.value);
+                document.getElementById('compVal').innerText = val + 'dB';
+                if (compressorNode) compressorNode.threshold.value = val;
+            });
+            document.getElementById('limThreshold').addEventListener('input', (e) => {
+                const val = parseFloat(e.target.value);
+                document.getElementById('limVal').innerText = val + 'dB';
+                if (limiterNode) limiterNode.threshold.value = val;
+            });
+
+            document.getElementById('panSlider').addEventListener('input', (e) => {
+                const pan = parseFloat(e.target.value);
+                document.getElementById('panValLabel').innerText = pan;
+                if (stereoPannerNode) {
+                    stereoPannerNode.pan.setTargetAtTime(pan, audioCtx.currentTime, 0.03);
+                }
+            });
+
+            document.getElementById('masterVolume').addEventListener('input', (e) => { if (gainNode) gainNode.gain.value = parseFloat(e.target.value); });
+        }
+
+        audio.addEventListener('timeupdate', () => {
+            if (!isSeeking && audio.duration) {
+                progressBar.value = (audio.currentTime / audio.duration) * 100;
+                currentTimeEl.innerText = formatTime(audio.currentTime);
+            }
+            if (loopEndTime > 0 && audio.currentTime >= loopEndTime) {
+                if (exitLoopAfterCurrentCycle) {
+                    loopEndTime = 0; exitLoopAfterCurrentCycle = false;
+                    recordLoopBtn.classList.remove('loop-active');
+                    playIcon.className = "fa-solid fa-play";
+                } else {
+                    audio.currentTime = loopStartTime;
+                    audio.play();
+                    recordLoopBtn.classList.add('loop-active');
+                    playIcon.className = "fa-solid fa-play";
+                }
+            }
+        });
+
+        audio.addEventListener('loadedmetadata', () => {
+            durationTimeEl.innerText = formatTime(audio.duration);
+            songArtist.innerText = "Duration: " + formatTime(audio.duration);
+        });
+
+        progressBar.addEventListener('input', () => {
+            isSeeking = true;
+            if (audio.duration) { currentTimeEl.innerText = formatTime((progressBar.value / 100) * audio.duration); }
+        });
+        progressBar.addEventListener('change', () => {
+            if (audio.duration) { audio.currentTime = (progressBar.value / 100) * audio.duration; }
+            isSeeking = false;
+        });
+
+        recordLoopBtn.addEventListener('click', () => {
+            if (playlist.length === 0 || !audio.src) return;
+            if (!isRecordingLoop && loopEndTime === 0) {
+                isRecordingLoop = true; loopStartTime = audio.currentTime; loopEndTime = 0;
+                exitLoopAfterCurrentCycle = false;
+                recordLoopBtn.classList.remove('loop-active');
+                recordLoopBtn.classList.add('recording');
+            } else if (isRecordingLoop) {
+                isRecordingLoop = false; loopEndTime = audio.currentTime;
+                exitLoopAfterCurrentCycle = false;
+                recordLoopBtn.classList.remove('recording');
+                if (loopEndTime <= loopStartTime) { loopEndTime = loopStartTime + 1; }
+                lastRecordedEndPoint = loopEndTime;
+                audio.currentTime = loopStartTime;
+                audio.play(); isPlaying = true;
+                recordLoopBtn.classList.add('loop-active');
+                playIcon.className = "fa-solid fa-play";
+            } else {
+                loopEndTime = 0; exitLoopAfterCurrentCycle = false;
+                recordLoopBtn.classList.remove('loop-active');
+            }
+        });
+
+        document.getElementById('cutBtn').addEventListener('click', () => {
+            if (playlist.length === 0 || !audio.src) return;
+            const trackName = playlist[currentIndex].name;
+            const currentTime = audio.currentTime;
+            if (!audioCuts[trackName]) { audioCuts[trackName] = []; }
+            if (!audioCuts[trackName].includes(currentTime)) {
+                audioCuts[trackName].push(currentTime);
+                audioCuts[trackName].sort((a, b) => a - b);
+                localStorage.setItem('savedAudioCutsList', JSON.stringify(audioCuts));
+                renderCutsList();
+            }
+        });
+
+        function renderCutsList() {
+            if (playlist.length === 0) { cutsList.innerHTML = `<div class="empty-text">Koi cut point save nahi hai.</div>`; return; }
+            const trackName = playlist[currentIndex].name;
+            const cuts = audioCuts[trackName] || [];
+            if (cuts.length === 0) { cutsList.innerHTML = `<div class="empty-text">Is track par koi cut/bookmark nahi hai.</div>`; return; }
+            cutsList.innerHTML = cuts.map((time, index) => `
+                <div class="cut-item" onclick="playFromCut(${time})">
+                    <div><i class="fa-solid fa-scissors" style="margin-right: 6px; color:#ec4899;"></i> Clip ${index + 1}: <span>${formatTime(time)}</span></div>
+                    <button class="delete-cut" onclick="event.stopPropagation(); deleteCut(${index})"><i class="fa-solid fa-trash"></i></button>
+                </div>
+            `).join('');
+        }
+
+        function playFromCut(time) {
+            initWebAudio();
+            if (audioCtx && audioCtx.state === 'suspended') { audioCtx.resume(); }
+            loopEndTime = 0; exitLoopAfterCurrentCycle = false; isRecordingLoop = false;
+            recordLoopBtn.classList.remove('recording', 'loop-active');
+            audio.currentTime = time;
+            
+            if (gainNode && audioCtx) {
+                gainNode.gain.cancelScheduledValues(audioCtx.currentTime);
+                gainNode.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+                gainNode.gain.linearRampToValueAtTime(parseFloat(document.getElementById('masterVolume').value), audioCtx.currentTime + 5.0);
+            }
+            audio.play(); isPlaying = true;
+            playIcon.className = "fa-solid fa-pause";
+            closeAllModals();
+        }
+
+        function deleteCut(index) {
+            const trackName = playlist[currentIndex].name;
+            if (audioCuts[trackName]) {
+                audioCuts[trackName].splice(index, 1);
+                localStorage.setItem('savedAudioCutsList', JSON.stringify(audioCuts));
+                renderCutsList();
+            }
+        }
+
+        document.getElementById('fileInput').addEventListener('change', async (e) => {
+            const files = Array.from(e.target.files).filter(file => file.type.startsWith('audio/') || file.name.endsWith('.mp3') || file.name.endsWith('.wav'));
+            if (files.length === 0) { alert('Koi valid audio files nahi mili.'); return; }
+            await clearPlaylistDB();
+            playlist = [];
+            for (let file of files) {
+                const trackName = file.name.replace(/\.[^/.]+$/, "");
+                await saveTrackToDB({ name: trackName, blob: file });
+                playlist.push({ name: trackName, data: URL.createObjectURL(file) });
+            }
+            renderPlaylist();
+            if (playlist.length > 0) { loadTrack(0); }
+        });
+
+        function renderPlaylist() {
+            if (playlist.length === 0) {
+                playlistContainer.innerHTML = `<div class="empty-text">Koi gaana saved nahi hai. 'Select SD Card' par click karein.</div>`;
+                return;
+            }
+            playlistContainer.innerHTML = playlist.map((track, index) => `
+                <div class="playlist-item ${index === currentIndex ? 'active' : ''}" onclick="playTrack(${index})">
+                    <span><i class="fa-solid fa-music" style="margin-right: 8px; opacity: 0.6;"></i>${track.name}</span>
+                    <i class="fa-solid fa-play" style="font-size: 0.7rem; opacity: 0.7;"></i>
+                </div>
+            `).join('');
+        }
+
+        function updateMediaSessionMetadata(trackName) {
+            if ('mediaSession' in navigator) {
+                navigator.mediaSession.metadata = new MediaMetadata({
+                    title: trackName,
+                    artist: 'Mix Track Player',
+                    album: 'SD Card Music',
+                    artwork: [
+                        { src: 'https://lh3.googleusercontent.com/d/1Cb7dKxjyOuCC1Guh2WjhQ36YMezLkfSj', sizes: '512x512', type: 'image/jpeg' }
+                    ]
+                });
+
+                navigator.mediaSession.setActionHandler('play', () => { if (!isPlaying) togglePlay(); });
+                navigator.mediaSession.setActionHandler('pause', () => { if (isPlaying) togglePlay(); });
+                navigator.mediaSession.setActionHandler('previoustrack', () => { document.getElementById('prevBtn').click(); });
+                navigator.mediaSession.setActionHandler('nexttrack', () => { document.getElementById('nextBtn').click(); });
+            }
+        }
+
+        function loadTrack(index) {
+            if (playlist.length === 0) return;
+            currentIndex = index;
+            audio.src = playlist[index].data;
+            songTitle.innerText = playlist[index].name;
+            songArtist.innerText = "Universal Formats Supported";
+            loopEndTime = 0; lastRecordedEndPoint = 0; exitLoopAfterCurrentCycle = false; isRecordingLoop = false;
+            recordLoopBtn.classList.remove('recording', 'loop-active');
+            renderPlaylist();
+            updateMediaSessionMetadata(playlist[index].name);
+            if (typeof loadStateForCurrentTrack56 === 'function') { loadStateForCurrentTrack56(); }
+        }
+
+        function togglePlay() {
+            initWebAudio();
+            if (audioCtx && audioCtx.state === 'suspended') { audioCtx.resume(); }
+            if (playlist.length === 0) { togglePlaylistModal(true); return; }
+            if (!audio.src && playlist.length > 0) { loadTrack(0); }
+            if (loopEndTime > 0) {
+                exitLoopAfterCurrentCycle = true;
+                recordLoopBtn.classList.remove('loop-active');
+                playIcon.className = "fa-solid fa-play";
+                return;
+            }
+            if (isPlaying) {
+                if (gainNode && audioCtx) {
+                    try {
+                        gainNode.gain.cancelScheduledValues(audioCtx.currentTime);
+                        let currentGainValue = gainNode.gain.value;
+                        gainNode.gain.setValueAtTime(currentGainValue, audioCtx.currentTime);
+                        gainNode.gain.linearRampToValueAtTime(0.0001, audioCtx.currentTime + 7.0);
+                        setTimeout(() => {
+                            audio.pause();
+                            isPlaying = false;
+                            playIcon.className = "fa-solid fa-play";
+                            if ('mediaSession' in navigator) navigator.mediaSession.playbackState = "paused";
+                        }, 7100);
+                    } catch (e) {
+                        audio.pause();
+                        isPlaying = false;
+                        playIcon.className = "fa-solid fa-play";
+                    }
+                } else {
+                    audio.pause(); isPlaying = false;
+                    playIcon.className = "fa-solid fa-play";
+                }
+            } else {
+                if (gainNode && audioCtx) {
+                    try {
+                        gainNode.gain.cancelScheduledValues(audioCtx.currentTime);
+                        gainNode.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+                        gainNode.gain.linearRampToValueAtTime(parseFloat(document.getElementById('masterVolume').value), audioCtx.currentTime + 4.0);
+                    } catch(e) {}
+                }
+                audio.play(); isPlaying = true;
+                playIcon.className = "fa-solid fa-play";
+                if ('mediaSession' in navigator) navigator.mediaSession.playbackState = "playing";
+            }
+        }
+
+        function playTrack(index) {
+            initWebAudio();
+            if (audioCtx && audioCtx.state === 'suspended') { audioCtx.resume(); }
+            loadTrack(index);
+            if (gainNode && audioCtx) {
+                try {
+                    gainNode.gain.cancelScheduledValues(audioCtx.currentTime);
+                    gainNode.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+                    gainNode.gain.linearRampToValueAtTime(parseFloat(document.getElementById('masterVolume').value), audioCtx.currentTime + 4.0);
+                } catch(e) {}
+            }
+            audio.play(); isPlaying = true;
+            playIcon.className = "fa-solid fa-play";
+            if ('mediaSession' in navigator) navigator.mediaSession.playbackState = "playing";
+            togglePlaylistModal(false);
+        }
+
+        playPauseBtn.addEventListener('click', togglePlay);
+        document.getElementById('nextBtn').addEventListener('click', () => {
+            if (playlist.length === 0) return;
+            currentIndex = (currentIndex + 1) % playlist.length;
+            playTrack(currentIndex);
+        });
+        document.getElementById('prevBtn').addEventListener('click', () => {
+            if (playlist.length === 0) return;
+            currentIndex = (currentIndex - 1 + playlist.length) % playlist.length;
+            playTrack(currentIndex);
+        });
+        audio.addEventListener('ended', () => { document.getElementById('nextBtn').click(); });
+    </script>
+</body>
+</html>
